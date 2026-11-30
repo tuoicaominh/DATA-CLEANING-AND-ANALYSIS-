@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '../../components/common/Icon.jsx'
-import { getCleanedFileComparison, getCleanedFileStatistics } from '../../modules/dashboard/data/serverFileStorage.js'
+import { getCleanedFileComparison, getCleanedFileStatistics } from '../../api/datasets.js'
 
 const number = new Intl.NumberFormat('vi-VN')
 const decimal = new Intl.NumberFormat('vi-VN', { maximumSignificantDigits: 6 })

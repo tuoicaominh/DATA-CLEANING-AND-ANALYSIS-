@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../../components/common/Icon.jsx'
-import { downloadSuspiciousRecords, getCleanedFileQuality } from '../../modules/dashboard/data/serverFileStorage.js'
+import { downloadSuspiciousRecords, getCleanedFileQuality } from '../../api/datasets.js'
 import './suspicious-records.css'
 
 const pageSize = 25

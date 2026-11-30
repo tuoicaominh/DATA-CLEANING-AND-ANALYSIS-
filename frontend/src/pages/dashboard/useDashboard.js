@@ -1,6 +1,6 @@
 import { NOTICE_DURATION_MS } from '../../hooks/useNotice.js'
 import { useEffect, useRef, useState } from 'react'
-import { createProcessingJob, deleteFile, discardProcessingJob, downloadProcessingOutput, listFileColumnTypes, listFiles, migrateLocalFiles, saveFiles } from '../../modules/dashboard/data/serverFileStorage.js'
+import { createProcessingJob, deleteFile, discardProcessingJob, downloadProcessingOutput, listFileColumnTypes, listFiles, migrateLocalFiles, saveFiles } from '../../api/datasets.js'
 
 const MISSING_SELECTION_NOTICE = 'Bạn chưa chọn tệp và chức năng để làm sạch.'
 const MISSING_FILE_NOTICE = 'Bạn chưa chọn tệp để làm sạch.'

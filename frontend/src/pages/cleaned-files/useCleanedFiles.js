@@ -1,6 +1,6 @@
 import { useNotice } from '../../hooks/useNotice.js'
 import { useEffect, useState } from 'react'
-import { deleteCleanedFile, downloadProcessingOutput, listCleanedFiles } from '../../modules/dashboard/data/serverFileStorage.js'
+import { deleteCleanedFile, downloadProcessingOutput, listCleanedFiles } from '../../api/datasets.js'
 
 export function useCleanedFiles() {
   const [files, setFiles] = useState(null)

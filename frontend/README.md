@@ -22,7 +22,7 @@ Mở địa chỉ Vite in ra, mặc định là [http://127.0.0.1:5173](http://1
 | [src/pages/dashboard/](src/pages/dashboard/) | Tải tệp nguồn, chọn cột, cấu hình quy tắc và chạy làm sạch. |
 | [src/pages/cleaned-files/](src/pages/cleaned-files/) | Danh sách tệp kết quả, tải xuống, xóa và mở bản ghi đáng ngờ. |
 | [src/pages/analysis/](src/pages/analysis/) | Báo cáo chất lượng, thống kê từng cột và biểu đồ so sánh hai cột. |
-| [src/modules/dashboard/data/](src/modules/dashboard/data/) | Gọi API lưu trữ và chuyển tệp cũ từ IndexedDB lên máy chủ. |
+| [src/api/](src/api/) | Gọi API lưu trữ và chuyển tệp cũ từ IndexedDB lên máy chủ. |
 
 Phiên đăng nhập lưu access token trong `sessionStorage`. Khi tải lại trang, giao diện xác minh token qua `GET /api/auth/me`. Đăng xuất xóa token. Với tệp cũ trong IndexedDB, giao diện chỉ xóa bản cục bộ sau khi máy chủ xác nhận lưu.
 
@@ -37,4 +37,4 @@ npm run preview
 
 Vite ghi bản build vào `dist/`. Lệnh `preview` phục vụ xem bản build cục bộ. Khi triển khai, cấu hình máy chủ phục vụ `dist/` và chuyển tiếp đường dẫn `/api` đến backend.
 
-Xem [hướng dẫn kiểm thử](../tests/README.md) để kiểm tra luồng từ tải tệp đến phân tích.
+Xem [hướng dẫn kiểm thử](../docs/testing.md) để kiểm tra luồng từ tải tệp đến phân tích.

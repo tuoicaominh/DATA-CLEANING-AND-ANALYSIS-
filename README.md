@@ -73,7 +73,7 @@ Nhóm **Data analysis** trong Swagger có ba endpoint dưới `/api/analysis/cle
 - `GET /statistics` trả danh sách cột và thống kê từng cột.
 - `GET /comparison?x=...&y=...` trả dữ liệu biểu đồ cho hai ID cột đã chọn.
 
-Các endpoint này dùng Bearer JWT và kiểm tra quyền sở hữu tệp. Xem [tài liệu API](api-docs/README.md).
+Các endpoint này dùng Bearer JWT và kiểm tra quyền sở hữu tệp. Xem [tài liệu API](docs/api/README.md).
 
 ## Cấu trúc dự án
 
@@ -81,15 +81,15 @@ Các endpoint này dùng Bearer JWT và kiểm tra quyền sở hữu tệp. Xem
 | --- | --- |
 | [`frontend/`](frontend/) | React và Vite. Các trang làm sạch, tệp kết quả, phân tích và xác thực. |
 | [`backend/`](backend/) | FastAPI, SQLAlchemy, các route HTTP, mô hình dữ liệu và quy tắc xử lý. |
-| [`api-docs/`](api-docs/) | Hướng dẫn, danh mục endpoint và đặc tả API. |
+| [`docs/api/`](docs/api/) | Hướng dẫn, danh mục endpoint và đặc tả API. |
 | [`backend/tests/`](backend/tests/) | Kịch bản kiểm thử backend. |
-| [`tests/`](tests/README.md) | Lệnh kiểm thử tích hợp và các bước kiểm tra giao diện. |
+| [`docs/testing.md`](docs/testing.md) | Lệnh kiểm thử tích hợp và các bước kiểm tra giao diện. |
 | [`docs/`](docs/) | Đặc tả yêu cầu, Use Case, sơ đồ và báo cáo dự án. |
 | [`scripts/`](scripts/) | Script tạo báo cáo và hỗ trợ dự án. |
 
 ## Kiểm tra và tài liệu
 
-Chạy `npm --prefix frontend run build` sau khi cài phụ thuộc. Xem [hướng dẫn kiểm thử](tests/README.md) để chạy kiểm thử tích hợp backend và kiểm tra luồng từ tải tệp đến phân tích.
+Chạy `npm --prefix frontend run build` sau khi cài phụ thuộc. Xem [hướng dẫn kiểm thử](docs/testing.md) để chạy kiểm thử tích hợp backend và kiểm tra luồng từ tải tệp đến phân tích.
 
 - [Hướng dẫn backend](backend/README.md)
 - [Hướng dẫn frontend](frontend/README.md)

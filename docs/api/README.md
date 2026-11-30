@@ -4,7 +4,7 @@ FastAPI khai báo phiên bản `0.1.0` và công bố 20 thao tác dưới tiề
 
 ## Khởi động và tra cứu
 
-Chuẩn bị `.env` theo [hướng dẫn backend](../backend/README.md). Từ thư mục gốc, chạy lệnh sau.
+Chuẩn bị `.env` theo [hướng dẫn backend](../../backend/README.md). Từ thư mục gốc, chạy lệnh sau.
 
 ```powershell
 docker compose up --build -d
@@ -105,4 +105,4 @@ Báo cáo phân tích dữ liệu nguồn trước khi làm sạch. Bảng `qual
 
 ## Báo cáo Word
 
-[Báo cáo API Data Cleaner ngày 22/11/2026](specifications/Bao-cao-API-Data-Cleaner-2026-11-22.docx)
+[Báo cáo API Data Cleaner ngày 22/11/2026](../reports/Bao-cao-API-Data-Cleaner-2026-11-22.docx)

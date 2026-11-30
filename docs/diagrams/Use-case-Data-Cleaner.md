@@ -119,4 +119,4 @@ API `GET /api/analysis/cleaned-files/{job_id}/statistics` đọc hoặc lưu th�
 - **Khởi động backend**. FastAPI chuẩn bị thư mục lưu tệp, tạo các bảng ORM còn thiếu và kiểm tra chuyển dữ liệu từ bảng `uploaded_files` cũ. Xem sơ đồ 14.
 - **Thông báo**. Nút chuông hiện thông báo rằng chưa có thông báo mới. **Hoạt động** hiện là mục điều hướng, chưa có trang lịch sử riêng. Lịch sử job hiện được tra cứu bằng API ở UC-13.
 
-Nguồn đối chiếu gồm [API hiện tại](../../api-docs/README.md), [route backend](../../backend/app/api/routes) và [các trang frontend](../../frontend/src/pages).
+Nguồn đối chiếu gồm [API hiện tại](../api/README.md), [route backend](../../backend/app/api/routes) và [các trang frontend](../../frontend/src/pages).

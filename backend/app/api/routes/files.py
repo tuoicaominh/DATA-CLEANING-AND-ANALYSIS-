@@ -1,13 +1,11 @@
 import hashlib
 import os
 import uuid
-from datetime import datetime
 from pathlib import Path, PurePosixPath
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse as DownloadResponse
-from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -22,33 +20,11 @@ from app.models.processing_job import ProcessingJob
 from app.models.user import User
 from app.modules.processing.column_types import suggest_column_types
 from app.modules.processing.data_io import profile_dataset, read_dataset
+from app.validators.files import ColumnResponse, FileResponse
 
 router = APIRouter(prefix="/files", tags=["Files"])
 MAX_FILE_SIZE = 50 * 1024 * 1024
 ALLOWED_FORMATS = {"xls", "xlsx", "csv", "json"}
-
-
-class FileResponse(BaseModel):
-    id: int
-    name: str
-    size: int
-    file_format: str
-    row_count: int | None
-    column_count: int | None
-    status: str
-    created_at: datetime
-
-
-class ColumnResponse(BaseModel):
-    id: int
-    ordinal_position: int
-    column_name: str
-    inferred_type: str
-    missing_count: int
-    distinct_count: int
-    suggested_type: str | None = None
-
-    model_config = ConfigDict(from_attributes=True)
 
 
 def _file_response(file: DataFile) -> dict:

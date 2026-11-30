@@ -510,7 +510,7 @@ sequenceDiagram
 - [React App và phiên đăng nhập](../../frontend/src/App.jsx)
 - [Giao diện tài khoản](../../frontend/src/modules/authentication)
 - [Dashboard](../../frontend/src/pages/dashboard/Dashboard.jsx)
-- [Frontend client cho tệp và job](../../frontend/src/modules/dashboard/data/serverFileStorage.js)
+- [Frontend client cho tệp và job](../../frontend/src/api/datasets.js)
 - [API xác thực](../../backend/app/api/routes/auth.py), [middleware](../../backend/app/api/middlewares/authentication.py), [dịch vụ xác thực](../../backend/app/modules/authentication/service.py)
 - [API tệp](../../backend/app/api/routes/files.py), [API job](../../backend/app/api/routes/processing.py), [dịch vụ xử lý](../../backend/app/modules/processing/service.py)
 - [API phân tích](../../backend/app/api/routes/analysis.py), [quy tắc báo cáo](../../backend/app/modules/processing/quality.py)

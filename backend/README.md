@@ -58,4 +58,4 @@ Khi API và PostgreSQL đã chạy, dùng `docker compose exec api python -m app
 - Job nhận 1–10 thao tác. `missing_values` xử lý ô trống, `remove_duplicates` xử lý dòng trùng, `normalize_format` chuẩn hóa khoảng trắng và `validate_types` kiểm tra kiểu theo quy tắc cột. API trả trạng thái cuối `COMPLETED` hoặc `FAILED` khi tạo job.
 - Kết quả lưu riêng với tệp nguồn. Báo cáo chất lượng dựa trên dữ liệu nguồn. Thống kê từng cột và so sánh hai cột dùng dữ liệu đã làm sạch.
 
-Danh mục endpoint, mã phản hồi và tham số nằm trong [tài liệu API](../api-docs/README.md). Hướng dẫn chạy các ca tích hợp nằm trong [README kiểm thử](../tests/README.md).
+Danh mục endpoint, mã phản hồi và tham số nằm trong [tài liệu API](../docs/api/README.md). Hướng dẫn chạy các ca tích hợp nằm trong [README kiểm thử](../docs/testing.md).

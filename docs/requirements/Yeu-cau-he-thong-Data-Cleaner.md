@@ -93,4 +93,4 @@ Frontend dùng React và Vite, chạy với Node.js và npm tương thích. Back
 - [Đặc tả Use Case](../diagrams/Use-case-Data-Cleaner.md)
 - [Sơ đồ Activity](../diagrams/So-do-activity.md) và [sơ đồ Sequence](../diagrams/So-do-sequence.md)
 - [Báo cáo chức năng phân tích](../reports/Bao-cao-chuc-nang-phan-tich-du-lieu-2026-11-26.md)
-- [Tài liệu API](../../api-docs/README.md)
+- [Tài liệu API](../api/README.md)

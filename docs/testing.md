@@ -1,6 +1,6 @@
 # Kiểm thử Data Cleaner
 
-Các kịch bản tự động hiện có nằm trong [backend/tests/](../backend/tests/), dùng Python `unittest` để gọi API HTTP và kiểm tra PostgreSQL. Hai thư mục `tests/unit/` và `tests/integration/` ở cấp dự án hiện là chỗ dành cho kịch bản chung.
+Các kịch bản tự động hiện có nằm trong [backend/tests/](../backend/tests/), dùng Python `unittest` để gọi API HTTP và kiểm tra PostgreSQL.
 
 ## Kiểm thử tích hợp backend
 
@@ -13,7 +13,7 @@ docker compose exec api python -m unittest -v tests.test_file_api
 ```
 
 - [test_change_password.py](../backend/tests/test_change_password.py) kiểm tra đổi mật khẩu, đăng nhập lại và từ chối yêu cầu không hợp lệ.
-- [test_file_api.py](../backend/tests/test_file_api.py) kiểm tra tải tệp, quyền sở hữu, gửi lại yêu cầu và xóa. Ca `test_persistence_isolation_retry_and_delete` vẫn kiểm tra bảng `uploaded_files` và giả định API trả UUID cho `id`. Luồng hiện tại lưu metadata trong `data_files` và trả ID số.
+- [test_file_api.py](../backend/tests/test_file_api.py) kiểm tra tải tệp, quyền sở hữu, gửi lại yêu cầu và xóa.
 
 ## Kiểm tra luồng trên giao diện
 

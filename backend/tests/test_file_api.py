@@ -13,7 +13,7 @@ from uuid import uuid4
 from sqlalchemy import delete, select
 
 from app.db.session import SessionLocal
-from app.models.uploaded_file import UploadedFile
+from app.models.data_file import DataFile
 from app.models.user import User
 from app.utils.security import create_access_token
 
@@ -26,11 +26,17 @@ class FileApiTest(unittest.TestCase):
             db.commit()
             self.ids = [u.id for u in self.users]
         self.tokens = [create_access_token(str(i)) for i in self.ids]
-        self.file_id = str(uuid4())
+        self.client_id = str(uuid4())
 
     def tearDown(self):
         with SessionLocal() as db:
-            db.execute(delete(UploadedFile).where(UploadedFile.owner_id.in_(self.ids)))
+            files = db.execute(
+                select(DataFile.id, DataFile.user_id).where(DataFile.user_id.in_(self.ids))
+            ).all()
+        for file_id, user_id in files:
+            status, body = self.call("DELETE", f"/{file_id}", account=self.ids.index(user_id))
+            self.assertEqual(status, 204, body)
+        with SessionLocal() as db:
             db.execute(delete(User).where(User.id.in_(self.ids)))
             db.commit()
 
@@ -46,7 +52,7 @@ class FileApiTest(unittest.TestCase):
             return error.code, error.read()
 
     def upload(self, body=b"name,value\nA,123", name="data.csv"):
-        return self.call("PUT", f"/{self.file_id}?" + urlencode({"name": name}), body)
+        return self.call("PUT", f"/{self.client_id}?" + urlencode({"name": name}), body)
 
     def test_persistence_isolation_retry_and_delete(self):
         content = b"name,value\nA,123"
@@ -54,33 +60,36 @@ class FileApiTest(unittest.TestCase):
         self.assertEqual(status, 200, result)
         row = json.loads(result)
         self.assertEqual((row["name"], row["size"]), ("data.csv", len(content)))
+        file_id = row["id"]
+        self.assertIsInstance(file_id, int)
         with SessionLocal() as db:
-            stored = db.get(UploadedFile, (self.ids[0], self.file_id))
-            self.assertEqual(stored.content, content)
+            stored = db.get(DataFile, file_id)
+            self.assertIsNotNone(stored)
+            self.assertEqual((stored.user_id, stored.client_id), (self.ids[0], self.client_id))
         # A new request/session reads the saved row; no frontend memory involved.
         status, result = self.call("GET")
         self.assertEqual(status, 200)
-        self.assertEqual([f["id"] for f in json.loads(result)], [self.file_id])
-        self.assertEqual(self.call("GET", f"/{self.file_id}/content"), (200, content))
+        self.assertEqual([f["id"] for f in json.loads(result)], [file_id])
+        self.assertEqual(self.call("GET", f"/{file_id}/content"), (200, content))
         self.assertEqual(self.upload(content)[0], 200)
         self.assertEqual(len(json.loads(self.call("GET")[1])), 1)
         self.assertEqual(self.upload(b"different")[0], 409)
         self.assertEqual(json.loads(self.call("GET", account=1)[1]), [])
-        self.assertEqual(self.call("GET", f"/{self.file_id}/content", account=1)[0], 404)
-        self.assertEqual(self.call("DELETE", f"/{self.file_id}", account=1)[0], 204)
-        self.assertEqual(self.call("GET", f"/{self.file_id}/content")[1], content)
-        self.assertEqual(self.call("DELETE", f"/{self.file_id}")[0], 204)
+        self.assertEqual(self.call("GET", f"/{file_id}/content", account=1)[0], 404)
+        self.assertEqual(self.call("DELETE", f"/{file_id}", account=1)[0], 204)
+        self.assertEqual(self.call("GET", f"/{file_id}/content")[1], content)
+        self.assertEqual(self.call("DELETE", f"/{file_id}")[0], 204)
         self.assertEqual(json.loads(self.call("GET")[1]), [])
-        self.assertEqual(self.call("GET", f"/{self.file_id}/content")[0], 404)
-        self.assertEqual(self.call("DELETE", f"/{self.file_id}")[0], 204)
+        self.assertEqual(self.call("GET", f"/{file_id}/content")[0], 404)
+        self.assertEqual(self.call("DELETE", f"/{file_id}")[0], 204)
 
     def test_validation_and_authentication(self):
         self.assertEqual(self.call("GET", account=None)[0], 401)
-        self.assertEqual(self.call("PUT", f"/{self.file_id}?name=a.csv", b"x", account=None)[0], 401)
-        self.assertEqual(self.call("DELETE", f"/{self.file_id}", account=None)[0], 401)
+        self.assertEqual(self.call("PUT", f"/{self.client_id}?name=a.csv", b"x", account=None)[0], 401)
+        self.assertEqual(self.call("DELETE", "/1", account=None)[0], 401)
         for name in ["file.exe", "../file.csv", "folder\\file.json"]:
             self.assertEqual(self.upload(name=name)[0], 400)
-        status, body = self.call("PUT", f"/{self.file_id}?name=large.csv", b"x", headers={"Content-Length": str(50*1024*1024+1)})
+        status, body = self.call("PUT", f"/{self.client_id}?name=large.csv", b"x", headers={"Content-Length": str(50*1024*1024+1)})
         self.assertEqual(status, 413, body)
         self.assertEqual(json.loads(self.call("GET")[1]), [])
 

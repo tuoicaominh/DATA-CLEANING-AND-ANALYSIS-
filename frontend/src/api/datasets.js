@@ -1,4 +1,4 @@
-import { listFiles as listLocalFiles, deleteFile as deleteLocalFile } from './fileStorage.js'
+import { listFiles as listLocalFiles, deleteFile as deleteLocalFile } from './legacyFileStorage.js'
 
 async function request(apiPath, options = {}, token = sessionStorage.getItem('access_token')) {
   if (!token) throw new Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.')
