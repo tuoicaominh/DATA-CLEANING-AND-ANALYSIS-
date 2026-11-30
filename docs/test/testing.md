@@ -1,6 +1,22 @@
 # Kiểm thử Data Cleaner
 
-Các kịch bản tự động hiện có nằm trong [backend/tests/](../backend/tests/), dùng Python `unittest` để gọi API HTTP và kiểm tra PostgreSQL.
+## Unit test
+
+Backend dùng Python `unittest` và thay phiên làm việc với cơ sở dữ liệu bằng mock. Bộ test bao gồm xác thực, kiểm tra yêu cầu API, đọc và ghi dữ liệu, làm sạch, xử lý lỗi của tác vụ, thống kê và báo cáo chất lượng. Chạy trong PowerShell từ thư mục `backend` với môi trường Python đã cài phụ thuộc trong `requirements.txt`.
+
+```powershell
+$env:JWT_SECRET_KEY = 'local-unit-test-key-at-least-32-bytes'
+python -m unittest discover -s tests/unit -v
+```
+
+Ca đọc và ghi XLSX cần `openpyxl`. Khóa JWT trong ví dụ chỉ dùng trong phiên chạy test.
+
+Frontend dùng trình chạy test tích hợp của Node.js, giả lập `fetch` và render một số component React bằng Vite. Chạy từ thư mục gốc dự án với Node.js 22.12 trở lên.
+
+```powershell
+npm --prefix frontend ci
+npm --prefix frontend test
+```
 
 ## Kiểm thử tích hợp backend
 
