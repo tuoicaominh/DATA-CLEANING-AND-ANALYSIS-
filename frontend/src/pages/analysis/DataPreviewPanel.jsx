@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import './data-preview.css'
 
 export default function DataPreviewPanel({ jobId }) {
   const [data, setData] = useState(null)
