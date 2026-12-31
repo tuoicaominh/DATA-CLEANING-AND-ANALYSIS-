@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Analysis from '../analysis/Analysis.jsx'
+import AiEvaluationPage from '../analysis/AiEvaluationPage.jsx'
 import CleanedFiles from '../cleaned-files/CleanedFiles.jsx'
 import AccountDialog from '../../modules/authentication/AccountDialog.jsx'
 import { Icon } from '../../components/common/Icon.jsx'
@@ -56,6 +57,7 @@ export default function Dashboard({ user, onSignOut }) {
   const [page, query] = locationHash.split('?')
   const showCleanedFiles = page === '#cleaned-files'
   const showAnalysis = page === '#analysis'
+  const showAiEvaluation = page === '#ai-evaluation'
 
   useEffect(() => {
     function updatePage() {
@@ -95,10 +97,11 @@ export default function Dashboard({ user, onSignOut }) {
           <span>Data Cleaner</span>
         </a>
         <nav className="nav-list" aria-label="Điều hướng chính">
-          <a className={showCleanedFiles || showAnalysis ? "nav-item" : "nav-item active"} href="#overview"><Icon name="grid"/><span>Làm sạch tệp</span></a>
+          <a className={showCleanedFiles || showAnalysis || showAiEvaluation ? "nav-item" : "nav-item active"} href="#overview"><Icon name="grid"/><span>Làm sạch tệp</span></a>
           <a className="nav-item" href="#datasets"><Icon name="table"/><span>Bộ dữ liệu</span><span className="nav-count">{selectedFiles.length}</span></a>
           <a className={showCleanedFiles ? "nav-item active" : "nav-item"} href="#cleaned-files" aria-current={showCleanedFiles ? 'page' : undefined}><Icon name="download"/><span>Tệp đã làm sạch</span></a>
           <a className={showAnalysis ? "nav-item active" : "nav-item"} href="#analysis" aria-current={showAnalysis ? 'page' : undefined}><Icon name="chart"/><span>Phân tích</span></a>
+          <a className={showAiEvaluation ? "nav-item active" : "nav-item"} href="#ai-evaluation" aria-current={showAiEvaluation ? 'page' : undefined}><Icon name="check-circle"/><span>Đánh giá dữ liệu</span></a>
           <a className="nav-item" href="#activity"><Icon name="clock"/><span>Hoạt động</span></a>
         </nav>
         <div className="sidebar-bottom">
@@ -106,7 +109,7 @@ export default function Dashboard({ user, onSignOut }) {
         </div>
       </aside>
 
-      {showCleanedFiles ? <CleanedFiles/> : showAnalysis ? <Analysis jobId={new URLSearchParams(query).get('job')}/> : <main className="main-content cleaner-home cleaning-dashboard" id="overview">
+      {showCleanedFiles ? <CleanedFiles/> : showAnalysis ? <Analysis jobId={new URLSearchParams(query).get('job')}/> : showAiEvaluation ? <AiEvaluationPage jobId={new URLSearchParams(query).get('job')}/> : <main className="main-content cleaner-home cleaning-dashboard" id="overview">
         <div className="page-wrap cleaned-library">
         <header className="cleaned-library-header dashboard-header">
           <span className="cleaned-library-icon"><Icon name="broom" size={26}/></span>

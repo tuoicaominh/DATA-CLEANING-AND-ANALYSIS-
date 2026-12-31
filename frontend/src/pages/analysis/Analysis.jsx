@@ -2,7 +2,6 @@ import { Icon } from '../../components/common/Icon.jsx'
 import { useCleanedFiles } from '../cleaned-files/useCleanedFiles.js'
 import QualityReport from './QualityReport.jsx'
 import ColumnStatistics from './ColumnStatistics.jsx'
-import AiAnalystPanel from './AiAnalystPanel.jsx'
 import DataPreviewPanel from './DataPreviewPanel.jsx'
 import './analysis.css'
 
@@ -70,15 +69,7 @@ export default function Analysis({ jobId }) {
         )}
         </div>
         {selected && (
-          <>
-            <AiAnalystPanel
-              key={`ai-${selected.job_id}`}
-              jobId={selected.job_id}
-              fileId={selected.file_id}
-              fileName={selected.name}
-            />
-            <DataPreviewPanel key={`preview-${selected.job_id}`} jobId={selected.job_id}/>
-          </>
+          <DataPreviewPanel key={`preview-${selected.job_id}`} jobId={selected.job_id}/>
         )}
       </div>
     </main>
