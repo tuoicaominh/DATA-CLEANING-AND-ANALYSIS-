@@ -162,3 +162,42 @@ def create_and_run_job(
             db.commit()
             return _job_payload(db, job)
         raise
+
+
+def enqueue_job(
+    db: Session,
+    *,
+    data_file: DataFile,
+    user_id: int,
+    actions: list[CleaningActionRequest],
+) -> dict:
+    if not actions:
+        raise HTTPException(422, "Chọn ít nhất một thao tác làm sạch.")
+    if any(action.type not in HANDLERS and action.type != "validate_types" for action in actions):
+        raise HTTPException(422, "Có thao tác làm sạch không được hỗ trợ.")
+    job = ProcessingJob(file_id=data_file.id, user_id=user_id, job_type="CLEANING", status="QUEUED")
+    db.add(job)
+    db.commit()
+    db.refresh(job)
+    return _job_payload(db, job)
+
+
+def run_job_background(
+    job_id: int,
+    file_id: int,
+    user_id: int,
+    actions: list[CleaningActionRequest],
+) -> None:
+    from app.db.session import SessionLocal
+
+    db = SessionLocal()
+    try:
+        job = db.get(ProcessingJob, job_id)
+        data_file = db.get(DataFile, file_id)
+        if job is None or data_file is None:
+            return
+        db.delete(job)
+        db.commit()
+        create_and_run_job(db, data_file=data_file, user_id=user_id, actions=actions)
+    finally:
+        db.close()

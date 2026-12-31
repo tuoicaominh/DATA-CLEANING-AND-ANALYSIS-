@@ -5,16 +5,34 @@ import {
   chatWithAnalyst,
   runHealthAuditWithAI,
 } from '../../api/agent.js'
+import { createProcessingJob } from '../../api/datasets.js'
 import HealthAuditView from './HealthAuditView.jsx'
 import './ai-analyst.css'
 
-export default function AiAnalystPanel({ jobId, fileName }) {
+export default function AiAnalystPanel({ jobId, fileId, fileName }) {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [auditLoading, setAuditLoading] = useState(false)
+  const [applyingRule, setApplyingRule] = useState('')
   const [audit, setAudit] = useState(null)
   const [error, setError] = useState('')
+
+  async function handleApplyRule(ruleType) {
+    if (!fileId || applyingRule) return
+    setError('')
+    setApplyingRule(ruleType)
+    try {
+      const job = await createProcessingJob(fileId, [{ type: ruleType, parameters: {} }])
+      if (job?.id) {
+        window.location.hash = `#analysis?job=${job.id}`
+      }
+    } catch (err) {
+      setError(err.message || `Không thể áp dụng quy tắc ${ruleType}.`)
+    } finally {
+      setApplyingRule('')
+    }
+  }
 
   async function handleRunHealthAudit() {
     if (auditLoading) return
@@ -99,7 +117,11 @@ export default function AiAnalystPanel({ jobId, fileName }) {
         </div>
       </header>
 
-      <HealthAuditView audit={audit} />
+      <HealthAuditView
+        audit={audit}
+        applyingRule={applyingRule}
+        onApplyRule={fileId ? handleApplyRule : undefined}
+      />
 
       <div className="ai-analyst-messages" role="log" aria-live="polite">
         {!messages.length ? (

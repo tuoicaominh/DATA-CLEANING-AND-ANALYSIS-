@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response, status
 from fastapi.responses import FileResponse as DownloadResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -24,6 +24,8 @@ router = APIRouter(tags=["Processing jobs"])
 def create_processing_job(
     file_id: int,
     payload: CreateProcessingJobRequest,
+    background_tasks: BackgroundTasks,
+    async_mode: bool = Query(False, description="Chạy nền bằng BackgroundTasks cho tệp lớn."),
     user: User = Depends(require_current_user),
     db: Session = Depends(get_db),
 ):
@@ -32,6 +34,10 @@ def create_processing_job(
         raise HTTPException(404, "Không tìm thấy file thuộc tài khoản của bạn.")
     if data_file.status != "READY":
         raise HTTPException(409, "File chưa sẵn sàng để làm sạch.")
+    if async_mode:
+        job_payload = service.enqueue_job(db, data_file=data_file, user_id=user.id, actions=payload.actions)
+        background_tasks.add_task(service.run_job_background, job_payload["id"], data_file.id, user.id, payload.actions)
+        return job_payload
     return service.create_and_run_job(db, data_file=data_file, user_id=user.id, actions=payload.actions)
 
 

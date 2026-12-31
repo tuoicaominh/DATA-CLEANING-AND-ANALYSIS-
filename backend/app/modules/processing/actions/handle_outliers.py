@@ -27,10 +27,6 @@ def _percentile(sorted_values: list[float], p: float) -> float:
 
 
 def apply(headers: list[str], rows: list[list], parameters: dict) -> tuple[list[list], int]:
-    column = parameters.get("column")
-    if not isinstance(column, str) or column not in headers:
-        raise ValueError("Hãy chọn một cột số hợp lệ để xử lý ngoại lai.")
-
     strategy = parameters.get("strategy", "clip")
     if strategy not in {"clip", "drop"}:
         raise ValueError("Chiến lược xử lý ngoại lai phải là 'clip' hoặc 'drop'.")
@@ -42,30 +38,46 @@ def apply(headers: list[str], rows: list[list], parameters: dict) -> tuple[list[
     if factor <= 0:
         raise ValueError("Hệ số IQR phải lớn hơn 0.")
 
-    idx = headers.index(column)
-    numeric_values = sorted(
-        val for row in rows if idx < len(row) and (val := _to_float(row[idx])) is not None
-    )
-    if len(numeric_values) < 4:
-        return [list(row) for row in rows], 0
+    column = parameters.get("column")
+    if column is not None:
+        if not isinstance(column, str) or column not in headers:
+            raise ValueError("Hãy chọn một cột số hợp lệ để xử lý ngoại lai.")
+        target_indices = [headers.index(column)]
+    else:
+        target_indices = list(range(len(headers)))
 
-    q1 = _percentile(numeric_values, 0.25)
-    q3 = _percentile(numeric_values, 0.75)
-    iqr = q3 - q1
-    lower = q1 - factor * iqr
-    upper = q3 + factor * iqr
+    bounds: dict[int, tuple[float, float]] = {}
+    for idx in target_indices:
+        numeric_values = sorted(
+            val for row in rows if idx < len(row) and (val := _to_float(row[idx])) is not None
+        )
+        if len(numeric_values) >= 4:
+            q1 = _percentile(numeric_values, 0.25)
+            q3 = _percentile(numeric_values, 0.75)
+            iqr = q3 - q1
+            bounds[idx] = (q1 - factor * iqr, q3 + factor * iqr)
+
+    if not bounds:
+        return [list(row) for row in rows], 0
 
     result: list[list] = []
     affected = 0
     for row in rows:
         new_row = list(row)
-        val = _to_float(new_row[idx]) if idx < len(new_row) else None
-        if val is not None and (val < lower or val > upper):
+        drop_row = False
+        row_affected = False
+        for idx, (lower, upper) in bounds.items():
+            val = _to_float(new_row[idx]) if idx < len(new_row) else None
+            if val is not None and (val < lower or val > upper):
+                row_affected = True
+                if strategy == "drop":
+                    drop_row = True
+                    break
+                clipped = lower if val < lower else upper
+                new_row[idx] = str(round(clipped, 6)) if isinstance(new_row[idx], str) else round(clipped, 6)
+        if row_affected:
             affected += 1
-            if strategy == "drop":
-                continue
-            clipped = lower if val < lower else upper
-            new_row[idx] = str(round(clipped, 6)) if isinstance(new_row[idx], str) else round(clipped, 6)
-        result.append(new_row)
+        if not drop_row:
+            result.append(new_row)
 
     return result, affected

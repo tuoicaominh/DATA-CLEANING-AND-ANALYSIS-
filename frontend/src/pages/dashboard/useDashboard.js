@@ -12,9 +12,16 @@ export const CLEANING_OPTIONS = [
   { id: 'duplicates', icon: 'duplicates', label: 'Xử lý trùng dữ liệu' },
   { id: 'format', icon: 'format', label: 'Kiểm tra kiểu dữ liệu theo cột' },
   { id: 'whitespace', icon: 'whitespace', label: 'Chuẩn hóa khoảng trắng' },
+  { id: 'outliers', icon: 'chart', label: 'Xử lý giá trị ngoại lai (IQR)' },
+  { id: 'text_case', icon: 'format', label: 'Chuẩn hóa chữ hoa/thường' },
 ]
 const actionTypes = {
-  missing: 'missing_values', duplicates: 'remove_duplicates', format: 'validate_types', whitespace: 'normalize_format',
+  missing: 'missing_values',
+  duplicates: 'remove_duplicates',
+  format: 'validate_types',
+  whitespace: 'normalize_format',
+  outliers: 'handle_outliers',
+  text_case: 'standardize_text',
 }
 
 export function useDashboard(user) {

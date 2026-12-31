@@ -4,7 +4,15 @@ const SEVERITY_LABEL = {
   low: 'Lưu ý',
 }
 
-export default function HealthAuditView({ audit }) {
+const APPLICABLE_RULES = new Set([
+  'handle_outliers',
+  'missing_values',
+  'standardize_text',
+  'normalize_format',
+  'remove_duplicates',
+])
+
+export default function HealthAuditView({ audit, applyingRule, onApplyRule }) {
   if (!audit) return null
 
   return (
@@ -48,6 +56,17 @@ export default function HealthAuditView({ audit }) {
               <li key={idx}>
                 <strong>{rec.title}:</strong> {rec.action_detail}
                 {rec.suggested_rule && <code className="ai-rule-tag">{rec.suggested_rule}</code>}
+                {rec.suggested_rule && APPLICABLE_RULES.has(rec.suggested_rule) && onApplyRule && (
+                  <button
+                    type="button"
+                    className="ai-quick-btn"
+                    style={{ marginLeft: '0.5rem', padding: '0.2rem 0.6rem', fontSize: '0.78rem' }}
+                    disabled={Boolean(applyingRule)}
+                    onClick={() => onApplyRule(rec.suggested_rule)}
+                  >
+                    {applyingRule === rec.suggested_rule ? 'Đang áp dụng…' : 'Áp dụng ngay'}
+                  </button>
+                )}
               </li>
             ))}
           </ul>

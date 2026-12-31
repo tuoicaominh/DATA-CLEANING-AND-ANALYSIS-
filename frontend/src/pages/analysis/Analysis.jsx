@@ -71,7 +71,12 @@ export default function Analysis({ jobId }) {
         </div>
         {selected && (
           <>
-            <AiAnalystPanel key={`ai-${selected.job_id}`} jobId={selected.job_id} fileName={selected.name}/>
+            <AiAnalystPanel
+              key={`ai-${selected.job_id}`}
+              jobId={selected.job_id}
+              fileId={selected.file_id}
+              fileName={selected.name}
+            />
             <DataPreviewPanel key={`preview-${selected.job_id}`} jobId={selected.job_id}/>
           </>
         )}
