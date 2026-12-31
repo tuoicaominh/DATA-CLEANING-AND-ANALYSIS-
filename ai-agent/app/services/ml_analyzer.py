@@ -2,7 +2,7 @@ import io
 from typing import Any
 
 import pandas as pd
-from sklearn.ensemble import IsolationForest
+from sklearn.ensemble import IsolationForest, RandomForestRegressor
 
 
 def load_dataframe(content: bytes, filename: str) -> pd.DataFrame:
@@ -185,3 +185,104 @@ def _safe_val(value: Any) -> Any:
     if hasattr(value, "item"):
         return value.item()
     return value
+
+
+def explain_anomaly_root_cause(df: pd.DataFrame, target_column: str | None = None) -> dict[str, Any]:
+    """Compute ML Root Cause: which numeric & categorical columns drive anomalies and volatility."""
+    numeric_df = df.select_dtypes(include="number").dropna(axis=1, how="all")
+    numeric_cols = [c for c in numeric_df.columns if "id" not in c.lower() and "postal" not in c.lower()]
+    if not numeric_cols:
+        numeric_cols = list(numeric_df.columns)
+
+    result: dict[str, Any] = {
+        "target_column": target_column,
+        "anomaly_drivers": [],
+        "feature_influences": [],
+        "categorical_drivers": [],
+    }
+    if len(df) < 10 or not numeric_cols:
+        return result
+
+    filled = numeric_df[numeric_cols].fillna(numeric_df[numeric_cols].median(numeric_only=True))
+
+    # 1. Which numeric columns differ most between anomalous rows and normal rows?
+    try:
+        iso = IsolationForest(n_estimators=100, contamination=0.05, random_state=42)
+        preds = iso.fit_predict(filled)
+        anom_mask = preds == -1
+        norm_mask = ~anom_mask
+
+        drivers = []
+        for col in numeric_cols:
+            norm_mean = float(filled.loc[norm_mask, col].mean())
+            norm_std = float(filled.loc[norm_mask, col].std() or 0.0)
+            anom_mean = float(filled.loc[anom_mask, col].mean())
+            if norm_std > 1e-9:
+                z_diff = abs(anom_mean - norm_mean) / norm_std
+                drivers.append(
+                    {
+                        "column": col,
+                        "normal_mean": round(norm_mean, 2),
+                        "anomaly_mean": round(anom_mean, 2),
+                        "z_shift": round(z_diff, 2),
+                        "direction": "cao hơn nhiều" if anom_mean > norm_mean else "thấp hơn nhiều",
+                    }
+                )
+        drivers.sort(key=lambda d: d["z_shift"], reverse=True)
+        result["anomaly_drivers"] = drivers[:4]
+
+        # 2. Which categorical values appear disproportionately in anomalous rows?
+        cat_cols = [
+            c for c in df.select_dtypes(exclude="number").columns
+            if 2 <= df[c].nunique(dropna=True) <= 20
+        ]
+        cat_drivers = []
+        for col in cat_cols[:5]:
+            overall_dist = df[col].value_counts(normalize=True)
+            anom_dist = df.loc[anom_mask, col].value_counts(normalize=True)
+            for val, anom_share in anom_dist.head(3).items():
+                overall_share = float(overall_dist.get(val, 0.0))
+                if overall_share > 0.02 and anom_share / overall_share >= 1.35:
+                    cat_drivers.append(
+                        {
+                            "column": col,
+                            "value": str(val),
+                            "anomaly_share": round(float(anom_share) * 100, 1),
+                            "overall_share": round(overall_share * 100, 1),
+                            "lift": round(float(anom_share) / overall_share, 2),
+                        }
+                    )
+        cat_drivers.sort(key=lambda x: x["lift"], reverse=True)
+        result["categorical_drivers"] = cat_drivers[:4]
+    except Exception:
+        pass
+
+    # 3. Feature importance (RandomForest) on the most volatile/skewed numeric column
+    if len(numeric_cols) >= 2:
+        chosen = target_column if target_column in numeric_cols else None
+        if chosen is None:
+            skews = {c: abs(float(filled[c].skew())) for c in numeric_cols if filled[c].nunique() > 2}
+            chosen = max(skews, key=skews.get) if skews else numeric_cols[0]
+        result["target_column"] = chosen
+        feature_cols = [c for c in numeric_cols if c != chosen]
+        try:
+            sample_df = filled.sample(n=min(len(filled), 1500), random_state=42)
+            rf = RandomForestRegressor(n_estimators=50, max_depth=8, random_state=42)
+            rf.fit(sample_df[feature_cols], sample_df[chosen])
+            corrs = filled[feature_cols].corrwith(filled[chosen])
+            influences = []
+            for col, imp in zip(feature_cols, rf.feature_importances_):
+                r_val = float(corrs[col]) if pd.notna(corrs[col]) else 0.0
+                influences.append(
+                    {
+                        "column": col,
+                        "importance_pct": round(float(imp) * 100, 1),
+                        "correlation": round(r_val, 3),
+                    }
+                )
+            influences.sort(key=lambda x: x["importance_pct"], reverse=True)
+            result["feature_influences"] = influences[:5]
+        except Exception:
+            pass
+
+    return result

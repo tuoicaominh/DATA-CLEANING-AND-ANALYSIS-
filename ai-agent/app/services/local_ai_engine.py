@@ -2,7 +2,7 @@ from typing import Any
 import unicodedata
 
 from app.schemas.agent import AuditFinding, AuditRecommendation
-from app.services.ml_analyzer import query_dataframe
+from app.services.ml_analyzer import explain_anomaly_root_cause, query_dataframe
 
 
 def _norm(text: str) -> str:
@@ -264,6 +264,37 @@ def answer_vietnamese_question(
                 for r in top_q["results"]:
                     lines.append(f"  - `{r['group']}`: {r['value']:,} dòng")
         return "\n".join(lines)
+
+    # 1b. Root-cause / "tại sao" / "dựa vào cột nào" / "cột nào làm ảnh hưởng" intent
+    if any(k in q for k in ("tai sao", "vi sao", "nguyen nhan", "dua vao cot", "anh huong", "tac dong", "yeu to nao")):
+        if df is not None:
+            rc = explain_anomaly_root_cause(df, target_column=matched_col["column_name"] if matched_col else None)
+            lines = [f"### Phân tích Nguyên nhân & Cột gây ảnh hưởng (Job #{job_id})"]
+            if rc["anomaly_drivers"]:
+                lines.append("#### 1. Các cột số gây ra bất thường mạnh nhất (so sánh nhóm bất thường vs nhóm bình thường):")
+                for d in rc["anomaly_drivers"]:
+                    lines.append(
+                        f"- **`{d['column']}`**: trung bình nhóm bất thường là **{d['anomaly_mean']:,.2f}** "
+                        f"({d['direction']} so với mức bình thường **{d['normal_mean']:,.2f}**, độ lệch **{d['z_shift']}σ**)."
+                    )
+            if rc["feature_influences"] and rc["target_column"]:
+                lines.append("")
+                lines.append(f"#### 2. Mức độ ảnh hưởng của các cột khác lên `{rc['target_column']}` (mô hình RandomForest):")
+                for inf in rc["feature_influences"]:
+                    lines.append(
+                        f"- **`{inf['column']}`**: đóng góp **{inf['importance_pct']}%** mức biến động "
+                        f"(tương quan Pearson r = **{inf['correlation']}**)."
+                    )
+            if rc["categorical_drivers"]:
+                lines.append("")
+                lines.append("#### 3. Nhóm phân loại tập trung nhiều bất thường nhất:")
+                for cd in rc["categorical_drivers"]:
+                    lines.append(
+                        f"- **`{cd['column']} = {cd['value']}`**: chiếm **{cd['anomaly_share']}%** trong nhóm bất thường "
+                        f"(gấp **{cd['lift']}x** tỷ lệ chung {cd['overall_share']}%)."
+                    )
+            if len(lines) > 1:
+                return "\n".join(lines)
 
     # 2. Missing values / quality intent
     if any(k in q for k in ("thieu", "missing", "rong", "chat luong", "loi", "dang ngo", "trung")):
