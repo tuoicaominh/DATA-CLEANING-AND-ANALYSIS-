@@ -5,7 +5,14 @@ from pydantic import BaseModel, Field
 
 
 class CleaningActionRequest(BaseModel):
-    type: Literal["missing_values", "remove_duplicates", "normalize_format", "validate_types"]
+    type: Literal[
+        "missing_values",
+        "remove_duplicates",
+        "normalize_format",
+        "validate_types",
+        "handle_outliers",
+        "standardize_text",
+    ]
     parameters: dict = Field(default_factory=dict)
 
 

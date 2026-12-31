@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from fastapi.responses import FileResponse as DownloadResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -10,6 +10,7 @@ from app.models.output_file import OutputFile
 from app.models.processing_job import ProcessingJob
 from app.models.user import User
 from app.modules.processing import service
+from app.modules.processing.data_io import read_dataset
 from app.validators.processing import CreateProcessingJobRequest, ProcessingJobResponse
 
 router = APIRouter(tags=["Processing jobs"])
@@ -77,6 +78,37 @@ def download_processing_output(
     if not path.is_file():
         raise HTTPException(404, "Không tìm thấy file kết quả trên kho lưu trữ.")
     return DownloadResponse(path, filename=output.original_name, media_type="application/octet-stream")
+
+
+@router.get("/processing-jobs/{job_id}/preview")
+def preview_processing_output(
+    job_id: int,
+    offset: int = Query(0, ge=0),
+    limit: int = Query(25, ge=1, le=100),
+    user: User = Depends(require_current_user),
+    db: Session = Depends(get_db),
+):
+    output = db.scalar(select(OutputFile).join(
+        ProcessingJob, OutputFile.job_id == ProcessingJob.id
+    ).where(ProcessingJob.id == job_id, ProcessingJob.user_id == user.id))
+    if output is None:
+        raise HTTPException(404, "Job chưa có file kết quả.")
+    path = service.stored_path(output.stored_path)
+    if not path.is_file():
+        raise HTTPException(404, "Không tìm thấy file kết quả trên kho lưu trữ.")
+    try:
+        headers, rows = read_dataset(path, output.file_format)
+    except (OSError, ValueError) as error:
+        raise HTTPException(409, "Không thể đọc tệp kết quả để xem trước.") from error
+    return {
+        "job_id": job_id,
+        "file_name": output.original_name,
+        "headers": headers,
+        "rows": rows[offset:offset + limit],
+        "total_rows": len(rows),
+        "offset": offset,
+        "limit": limit,
+    }
 
 
 @router.delete("/processing-jobs/{job_id}", status_code=204)
