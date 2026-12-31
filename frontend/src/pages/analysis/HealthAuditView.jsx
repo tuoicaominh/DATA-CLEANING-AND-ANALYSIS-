@@ -26,7 +26,7 @@ export default function HealthAuditView({ audit, applyingRule, onApplyRule }) {
           <div className="ai-audit-grade">
             Xếp loại dữ liệu: <strong>{audit.health_grade}</strong>
           </div>
-          <p>{audit.summary}</p>
+          <p>{String(audit.summary || '').replace(/\*\*/g, '')}</p>
         </div>
       </div>
 

@@ -306,7 +306,53 @@ def answer_vietnamese_question(
             return "\n".join(lines)
         return explain_column_statistics(job_id, stats_data, ml_summary)
 
-    # 5. Statistics / overview / recommendations
+    # 5. Follow-up / deeper insights intent ("còn điều gì khác không", "thêm", "sâu hơn", "chi tiết hơn")
+    if any(k in q for k in ("con dieu gi", "con gi nua", "con gi khac", "sau hon", "them thong tin", "chi tiet hon", "khac khong", "gi nua")):
+        lines = [f"### Phân tích sâu hơn các điểm đáng chú ý khác (Job #{job_id})"]
+        added = False
+
+        ml_anom = (ml_summary or {}).get("ml_anomalies") or {}
+        samples = ml_anom.get("sample_rows") or []
+        if samples:
+            added = True
+            lines.append("#### 1. Các dòng cụ thể bị ML IsolationForest đánh dấu bất thường nhất:")
+            for s in samples[:3]:
+                preview_vals = ", ".join(f"{k}={v}" for k, v in list(s["values"].items())[:4])
+                lines.append(f"- **Dòng #{s['row_number']}** (điểm bất thường `{s['anomaly_score']}`): {preview_vals}.")
+
+        corrs = (ml_summary or {}).get("strong_correlations") or []
+        if corrs:
+            added = True
+            lines.append("")
+            lines.append("#### 2. Mối quan hệ tương quan mạnh giữa các cột số:")
+            for c in corrs[:4]:
+                lines.append(f"- **`{c['column_a']}` ↔ `{c['column_b']}`**: r = **{c['correlation']}** ({c['direction']}).")
+
+        skewed = (ml_summary or {}).get("skewed_columns") or []
+        if skewed:
+            added = True
+            lines.append("")
+            lines.append("#### 3. Các cột có phân bố lệch mạnh (Skewness):")
+            for sk in skewed[:4]:
+                lines.append(f"- **`{sk['column']}`**: skewness = **{sk['skewness']}** ({sk['direction']}).")
+
+        issues = quality_data.get("quality_issues") or []
+        if issues:
+            added = True
+            lines.append("")
+            lines.append("#### 4. Lỗi chất lượng ở tệp nguồn trước khi làm sạch:")
+            for iss in issues[:4]:
+                col = iss.get("column_name") or "Toàn bộ tệp"
+                lines.append(
+                    f"- **`{col}`** (`{iss.get('issue_type')}`): **{iss.get('issue_count', 0):,}** lỗi "
+                    f"({float(iss.get('issue_rate') or 0) * 100:.1f}%)."
+                )
+
+        if not added:
+            lines.append("Dữ liệu hiện tại khá đồng đều, không phát hiện thêm tương quan cực đoan hay độ lệch phân bố lớn.")
+        return "\n".join(lines)
+
+    # 6. Statistics / overview / recommendations
     if any(k in q for k in ("thong ke", "cot", "phan bo")):
         return explain_column_statistics(job_id, stats_data, ml_summary)
 
