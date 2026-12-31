@@ -57,6 +57,15 @@ export default function Analysis({ jobId }) {
           )}
         </section>
         {selected && <QualityReport key={selected.job_id} file={selected}/>}
+        {selected && (
+          <section className="analysis-ai-cta" aria-label="Đánh giá dữ liệu bằng AI">
+            <h3>Kiểm định sâu bằng AI</h3>
+            <p>Xem điểm sức khỏe dữ liệu, phát hiện dòng bất thường bằng IsolationForest và phân tích nguyên nhân biến động.</p>
+            <a href={`#ai-evaluation?job=${selected.job_id}`}>
+              <Icon name="check-circle" size={16}/>Mở Đánh giá dữ liệu
+            </a>
+          </section>
+        )}
         </div>
         {selected ? (
           <ColumnStatistics key={selected.job_id} jobId={selected.job_id}/>
