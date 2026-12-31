@@ -57,9 +57,12 @@ npm --prefix frontend run dev
 - [Health check](http://127.0.0.1:8000/api/health) để xác nhận API phản hồi.
 - [DB Readiness check](http://127.0.0.1:8000/api/health/ready) để xác nhận API và PostgreSQL đều sẵn sàng.
 
-### Khởi động Trợ lý AI (Mzith-Agent — tùy chọn)
+### Khởi động Trợ lý AI (`ai-agent` — tích hợp sẵn, không cần API key)
 
-Để bật khung **Trợ lý AI Kiểm định & Phân tích** trên trang Phân tích, chạy repo [`data-agent`](https://github.com/tuoicaominh/data-agent) ở cổng `8001` (hoặc cấu hình `VITE_AGENT_API_URL` trong `frontend/.env`).
+Dịch vụ AI tự chủ (`ai-agent/`, dùng `scikit-learn` IsolationForest + Pandas + NLQ/NLG tiếng Việt) đã được tích hợp sẵn trong `docker-compose.yaml` ở cổng **`8001`**. Khi bạn chạy `docker compose up --build -d`, cả 3 dịch vụ **PostgreSQL (`5433`) + Backend API (`8000`) + AI Agent (`8001`)** sẽ tự động khởi động cùng lúc — không cần clone thêm repo khác và không cần `GEMINI_API_KEY`.
+
+- Kiểm tra AI Agent: [http://127.0.0.1:8001/api/health](http://127.0.0.1:8001/api/health)
+- Hướng dẫn chạy không cần Docker: xem [HUONG-DAN-CHAY-KHONG-CAN-DOCKER.md](HUONG-DAN-CHAY-KHONG-CAN-DOCKER.md).
 
 ### Migration cơ sở dữ liệu (Alembic) & CI
 
